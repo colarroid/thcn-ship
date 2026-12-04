@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
         /* The public pages are static files built from site/ (scripts/build-site.mjs). */
         { source: '/', destination: '/site/index.html' },
         { source: '/apply', destination: '/site/apply.html' },
+        { source: '/favicon.ico', destination: '/assets/favicon.png' },
       ],
       afterFiles: [],
       fallback: [],

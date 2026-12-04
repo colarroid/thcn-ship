@@ -11,7 +11,7 @@ const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--f-display'
 export const metadata: Metadata = {
   title: { default: 'Scholarship admin – The Hope Nation Church', template: '%s – Scholarship admin' },
   robots: { index: false, follow: false },
-  icons: { icon: '/assets/HH-logo-white.png' },
+  icons: { icon: { url: '/assets/favicon.png', type: 'image/png' }, apple: '/assets/favicon.png' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

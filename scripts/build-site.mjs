@@ -53,6 +53,8 @@ function page({ title, description, styles, body, scripts }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon.png">
 <meta name="description" content="${description}">
 <link rel="icon" href="/assets/HH-logo-white.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
