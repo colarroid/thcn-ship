@@ -521,7 +521,7 @@
         },
         {
           id: 'file_fees', label: '2026/2027 school fees invoice or portal printout',
-          type: 'file', required: true, showIf: FEES,
+          type: 'file', required: true,
           help: 'JPG, PNG or PDF, max 10MB.', validation: DOC_10MB
         },
         {
