@@ -87,7 +87,7 @@
 .thnc-sch .sch-btn--outline { background: transparent; color: var(--ink); border-color: var(--ink); }
 .thnc-sch .sch-btn--outline:hover, .thnc-sch .sch-btn--outline:focus-visible { background: var(--ink); color: var(--white); }
 .thnc-sch .sch-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
-.thnc-sch .sch-btn:focus-visible, .thnc-sch .sch-faq__btn:focus-visible, .thnc-sch .sch-offer__link:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.thnc-sch .sch-btn:focus-visible, .thnc-sch .sch-faq__btn:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
 .thnc-sch .sch-actions { display: flex; flex-wrap: wrap; gap: 14px; }
 .thnc-sch .sch-actions--center { justify-content: center; }
@@ -157,13 +157,6 @@
 .thnc-sch .sch-offer h2 { font-family: var(--f-serif); font-weight: 600; font-size: 26px; line-height: 1.25; color: var(--white); letter-spacing: -.3px; }
 .thnc-sch .sch-offer p { font-size: 15px; line-height: 1.6; }
 .thnc-sch .sch-offer__label { font-family: var(--f-ui); font-size: 12px !important; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--white); }
-.thnc-sch .sch-offer__link {
-  margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--f-ui); font-size: 15px; font-weight: 600; color: var(--white); text-decoration: none;
-}
-.thnc-sch .sch-offer__link svg { font-size: 18px; color: var(--red); transition: transform .3s; }
-.thnc-sch .sch-offer__link:hover { color: var(--red-hover); }
-.thnc-sch .sch-offer__link:hover svg { transform: translateX(4px); }
 
 .thnc-sch .sch-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .thnc-sch .sch-tags li {
