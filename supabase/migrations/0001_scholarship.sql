@@ -79,3 +79,6 @@ grant usage, select on sequence public.application_ref_seq to service_role;
 grant usage, select on all sequences in schema public to service_role;
 revoke all on public.applications, public.application_events, public.admins from anon, authenticated;
 revoke all on sequence public.application_ref_seq from anon, authenticated;
+
+-- Tell the API to see the new tables straight away.
+notify pgrst, 'reload schema';
