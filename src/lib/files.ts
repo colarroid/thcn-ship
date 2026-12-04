@@ -85,6 +85,15 @@ const publicIdFor = (folder: string, session: string, fieldId: string, format: s
 
 function deliveryUrl(file: StoredFile) {
   const { cloudinary: c } = cld();
+  /* PDFs (raw files) go through Cloudinary's private download link: accounts block PDF delivery on the
+     normal address by default, and this link is signed, made on the server and expires in 5 minutes. */
+  if (file.resourceType === 'raw') {
+    return c.utils.private_download_url(file.publicId as string, '', {
+      resource_type: 'raw',
+      type: 'authenticated',
+      expires_at: Math.floor(Date.now() / 1000) + 300,
+    });
+  }
   return c.url(file.publicId as string, {
     resource_type: file.resourceType,
     type: 'authenticated',

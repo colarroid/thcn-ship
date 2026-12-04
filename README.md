@@ -20,7 +20,7 @@ The scholarship page, the application form and the admin dashboard, as one Next.
 ## Set up
 
 1. **Supabase.** Create a project and run `supabase/migrations/0001_scholarship.sql` in the SQL editor. Copy the project URL and the `service_role` key (Settings → API). The tables have row-level security on and no policies, so only this server can read them.
-2. **Cloudinary.** Create an account and copy the `CLOUDINARY_URL` from the dashboard. Nothing else to set up: uploads are signed per file.
+2. **Cloudinary.** Create an account and copy the `CLOUDINARY_URL` from the dashboard (or the cloud name, API key and API secret). Nothing else to set up: uploads are signed per file, and PDFs are read through Cloudinary's private download link, so the account's "PDF and ZIP delivery" setting can stay off.
 3. **Resend** (optional). Add and verify the sending domain, then create an API key.
 4. **Environment variables.** Copy `.env.example` to `.env.local` and fill it in. Set the same values in Vercel.
 5. **The first admin.**
