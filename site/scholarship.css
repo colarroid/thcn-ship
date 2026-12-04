@@ -363,9 +363,10 @@
 /* ============================== FINAL CTA ============================== */
 /* The footer's "Want to give" card is pulled up 250px (200px on tablet) over this section. */
 /* Dark, with a red glow rising from the bottom centre and a fine dot grid that only shows inside the glow. */
-.thnc-sch .sch-cta { --cta-give: 250px; position: relative; isolation: isolate; overflow: hidden; padding: 120px 0 340px; text-align: center; background: #0A0A0B; color: var(--grey); }
+/* --cta-give: how far the glow stops above the section's bottom = the "Want to give" card's overlap minus the footer's 50px top padding, so the glow runs right into the card. */
+.thnc-sch .sch-cta { --cta-give: 200px; position: relative; isolation: isolate; overflow: hidden; padding: 120px 0 340px; text-align: center; background: #0A0A0B; color: var(--grey); }
 .thnc-sch .sch-cta::before,
-.thnc-sch .sch-cta::after { content: ""; position: absolute; inset: 0 0 var(--cta-give, 250px); z-index: -1; pointer-events: none; }
+.thnc-sch .sch-cta::after { content: ""; position: absolute; inset: 0 0 var(--cta-give, 200px); z-index: -1; pointer-events: none; }
 /* The glow ends where the footer's "Want to give" card begins (it overlaps the last 250px, 200px from tablet down). */
 .thnc-sch .sch-cta::before {
   background:
@@ -568,7 +569,7 @@
 
 /* ============================== TABLET (<=1024) ============================== */
 @media (max-width: 1024px) {
-  .thnc-sch .sch-cta { --cta-give: 200px; }
+  .thnc-sch .sch-cta { --cta-give: 150px; }
   .thnc-sch { --sec-y: 90px; }
   .thnc-sch .sch-hero { padding-top: 170px; }
   .thnc-sch .sch-hero__title { font-size: 80px; }
