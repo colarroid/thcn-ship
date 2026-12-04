@@ -286,11 +286,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- sign in ---------- */
 .lg { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; background: var(--white); }
-.lg__art { position: relative; overflow: hidden; background: var(--ink); color: var(--white); padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
+.lg__art { position: relative; overflow: hidden; background: var(--ink); color: var(--white); padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
 .lg__art::after { content: ""; position: absolute; right: -180px; bottom: -220px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(closest-side, rgba(212,0,39,.5), transparent); }
 .lg__art > * { position: relative; z-index: 1; }
-.lg__art img { height: 44px; width: auto; }
-.lg__title { font-family: var(--f-display), sans-serif; font-size: 72px; line-height: .95; text-transform: uppercase; letter-spacing: .5px; }
+.lg__art img { height: 44px; width: auto; max-width: 100%; align-self: flex-start; object-fit: contain; }
+.lg__title { font-family: var(--f-display), sans-serif; font-size: 72px; line-height: .95; text-transform: uppercase; color: var(--white); letter-spacing: .5px; }
 .lg__title span { color: var(--red); }
 .lg__art p { color: var(--grey); max-width: 440px; margin-top: 18px; }
 .lg__form { display: grid; place-items: center; padding: 48px 28px; }
