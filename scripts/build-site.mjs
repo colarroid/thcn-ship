@@ -56,6 +56,9 @@ function page({ title, description, styles, body, scripts }) {
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon.png">
 <meta name="description" content="${description}">
+<!-- Vercel Web Analytics (no cookies). Only reports on Vercel once Analytics is switched on for the project. -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <link rel="icon" href="/assets/HH-logo-white.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
