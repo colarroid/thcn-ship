@@ -1000,6 +1000,9 @@
     var email = st.answers.email || '';
     var scam = 'The Hope Nation Church will never ask you to pay any money to apply for or receive any part of this scholarship.';
     var wa = window.HN ? window.HN.shareUrl() : '#';
+    /* The applicants' WhatsApp group (the same link is in src/lib/email.ts). */
+    var WA_GROUP = 'https://chat.whatsapp.com/Jn1LjBCUGdoKJpIBCyLiB0';
+    var waIcon = '<svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.300 18.800L4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.500c.2 2.600 2.900 5.600 6 6.500l1.200-1.300-1.800-1-.9.800c-1-.4-1.900-1.300-2.300-2.300l.8-.9-1-1.800L9 8.500z" fill="currentColor"/></svg>';
 
     root.innerHTML = '<div class="form-card">' +
       '<div class="done-hero" role="status">' +
@@ -1012,6 +1015,11 @@
       '<section class="done-applied" aria-labelledby="done-applied-h"><div class="done-applied__head"><h3 id="done-applied-h">You applied for</h3>' +
       (applied.length > 1 ? '<span>In your order of preference</span>' : '') + '</div>' + appliedCardsHtml(applied) +
       '<p class="done-applied__next"><strong>What happens next?</strong> Shortlisted applicants will be contacted by phone.</p></section>' +
+      '<section class="wa-group" aria-labelledby="wa-group-h">' +
+      '<span class="wa-group__icon" aria-hidden="true">' + waIcon + '</span>' +
+      '<div class="wa-group__text"><h3 id="wa-group-h">Join our WhatsApp group</h3>' +
+      '<p>Get more information about the scholarship, and be the first to hear about events for students on campus.</p></div>' +
+      '<a class="btn btn--wa-green" href="' + WA_GROUP + '" target="_blank" rel="noopener">' + waIcon + 'Join the group</a></section>' +
       '<p class="scam-note scam-note--light"><span><strong>Please note:</strong> ' + scam + '</span></p>' +
       '<div class="btn-row" style="margin-top:24px"><a class="btn btn--wa" href="' + esc(wa) + '" target="_blank" rel="noopener" data-share-wa>' +
       '<svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.300 18.800L4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.500c.2 2.600 2.900 5.600 6 6.500l1.200-1.300-1.800-1-.9.800c-1-.4-1.900-1.300-2.300-2.300l.8-.9-1-1.800L9 8.500z" fill="currentColor"/></svg>' +
@@ -1038,6 +1046,7 @@
       '<details class="email-preview__answers"><summary>Your answers <span>' + rows.length + '</span></summary>' +
       '<dl>' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl></details>' +
       '<p>Shortlisted applicants will be contacted by phone.</p>' +
+      '<p>For more information, join our WhatsApp group: <a href="' + WA_GROUP + '" target="_blank" rel="noopener">' + WA_GROUP.replace('https://', '') + '</a></p>' +
       '<p class="email-preview__warn"><strong>' + scam + '</strong></p>' +
       '<p class="email-preview__sign">The Hope Nation Church</p></div>' +
       '<div class="email-preview__foot">Questions? Contact <a href="mailto:info@thehopenation.church">info@thehopenation.church</a></div>' +

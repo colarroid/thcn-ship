@@ -7,6 +7,8 @@ import { STEPS, displayValue, isVisible, oppLabel, rankedOpportunities, stepVisi
 
 const esc = (s: unknown) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const SCAM = 'The Hope Nation Church will never ask you to pay any money to apply for or receive any part of this scholarship.';
+/* The applicants' WhatsApp group (the same link is on the confirmation page, site/vendor/form.js). */
+const WA_GROUP = 'https://chat.whatsapp.com/Jn1LjBCUGdoKJpIBCyLiB0';
 
 function answerRows(a: Answers) {
   const rows: [string, string][] = [];
@@ -42,7 +44,8 @@ export function confirmationEmail(ref: string, a: Answers, fileCount: number) {
     `Your reference number is ${ref}. Please keep it.`, '',
     'You applied for:', ...list.map((x, i) => `${i + 1}. ${x.label}${x.extra ? ` (${x.extra})` : ''}`), '',
     'Your answers:', ...rows.map(([k, v]) => `${k}: ${v}`), '',
-    'Shortlisted applicants will be contacted by phone.', '', SCAM, '',
+    'Shortlisted applicants will be contacted by phone.', '',
+    `For more information, join our WhatsApp group: ${WA_GROUP}`, '', SCAM, '',
     'Questions? Contact info@thehopenation.church.', '', 'The Hope Nation Church',
   ].join('\n');
 
@@ -70,6 +73,7 @@ export function confirmationEmail(ref: string, a: Answers, fileCount: number) {
   ${rows.map(([k, v], i) => `<tr style="background:${i % 2 ? '#fafafa' : '#ffffff'}"><td style="padding:10px 14px;color:#6a6a6a;vertical-align:top;width:40%">${esc(k)}</td><td style="padding:10px 14px;color:#121212;white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}
   </table>
   <p style="margin:20px 0 14px">Shortlisted applicants will be contacted by phone.</p>
+  <p style="margin:0 0 14px;padding:14px;border-radius:10px;background:#eef8f1;border:1px solid #bfe5cb;font-size:14px">For more information, and to hear first about events for students on campus, <a href="${WA_GROUP}" style="color:#1F8A4C;font-weight:700">join our WhatsApp group</a>.</p>
   <p style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#fff4f5;color:#8a0019;font-size:14px"><strong>${SCAM}</strong></p>
   <p style="margin:0;font-weight:700;color:#121212">The Hope Nation Church</p>
 </td></tr>
