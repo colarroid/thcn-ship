@@ -1,0 +1,149 @@
+/* ==========================================================================
+   PREVIEW ONLY: a copy of thehopenation.church's Elementor header (684) and
+   footer (610), so the page can be reviewed on its own. On WordPress the
+   theme adds the real header and footer, so none of this is pasted there.
+   ========================================================================== */
+@font-face { font-family: "Schabo"; font-display: swap;
+  src: url("https://thehopenation.church/wp-content/uploads/2025/06/SCHABO.woff2") format("woff2"),
+       url("https://thehopenation.church/wp-content/uploads/2025/06/SCHABO.woff") format("woff"); }
+@font-face { font-family: "Reckless Neue"; font-display: swap;
+  src: url("https://thehopenation.church/wp-content/uploads/2025/06/RecklessNeue-Regular.woff2") format("woff2"),
+       url("https://thehopenation.church/wp-content/uploads/2025/06/RecklessNeue-Regular.woff") format("woff"); }
+
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; font-family: "Inter", sans-serif; }
+.thnc-header, .thnc-header *, .thnc-footer, .thnc-footer * { box-sizing: border-box; }
+
+/* ------------------------------ HEADER ------------------------------ */
+.thnc-header { position: fixed; top: 0; left: 0; right: 0; z-index: 999; font-family: "Manrope", sans-serif; }
+.thnc-header svg { width: 1em; height: 1em; }
+.thnc-header__bar {
+  min-height: 80px; padding: 10px 100px; display: flex; align-items: center; justify-content: space-around; gap: 10px;
+  background: rgba(0,0,0,.68);
+}
+.thnc-header__logo img { width: 110px; height: auto; display: block; }
+.thnc-header__pill { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 5px 20px; border-radius: 100px; background: rgba(0,0,0,.56); }
+.thnc-nav > ul { list-style: none; margin: 0; padding: 0; display: flex; }
+.thnc-nav li { position: relative; }
+.thnc-nav > ul > li > a {
+  display: flex; align-items: center; gap: 6px; padding: 13px 20px;
+  font-size: 14px; font-weight: 500; letter-spacing: .1px; color: #fff; text-decoration: none; transition: color .3s;
+}
+.thnc-nav > ul > li > a svg { font-size: 13px; }
+.thnc-nav > ul > li > a:hover, .thnc-nav > ul > li > a:focus { color: #B93A36; }
+.thnc-nav .sub {
+  list-style: none; margin: 0; padding: 0; position: absolute; top: 100%; left: 0; min-width: 220px;
+  background: #222; border-top: 2px solid #fff; opacity: 0; visibility: hidden; transform: translateY(6px); transition: .2s;
+}
+.thnc-nav .has-sub:hover .sub, .thnc-nav .has-sub:focus-within .sub { opacity: 1; visibility: visible; transform: none; }
+.thnc-nav .sub a { display: block; padding: 13px 20px; font-size: 13px; font-weight: 500; color: #848484; text-decoration: none; }
+.thnc-nav .sub a:hover, .thnc-nav .sub a:focus { color: #fff; }
+.thnc-header__search { width: 40px; height: 40px; margin: 5px; display: grid; place-items: center; color: #fff; font-size: 20px; }
+.thnc-header__right { display: flex; align-items: center; gap: 14px; }
+.thnc-header__join {
+  display: inline-flex; align-items: center; gap: 5px; padding: 20px; border-radius: 100px;
+  background: #fff; color: #0F0F0F; font-size: 14px; font-weight: 500; line-height: 1; text-decoration: none; transition: .3s;
+}
+.thnc-header__join:hover { background: #D40027; color: #fff; }
+.thnc-header__social {
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: #000; border: 1px solid #fff; color: #fff; font-size: 22px; transition: .3s;
+}
+.thnc-header__social:hover { background: #D40027; }
+.thnc-header__toggle { display: none; }
+
+@media (max-width: 1366px) { .thnc-header__bar { padding: 10px 50px; } }
+/* Tablet: the menu folds into a burger in the pill */
+@media (max-width: 1024px) {
+  .thnc-header__bar { justify-content: space-between; padding: 10px 30px; }
+  .thnc-header__pill { display: none; }
+  .thnc-header__toggle {
+    display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 50px; height: 44px; padding: 0 8px;
+    background: transparent; border: 0; cursor: pointer; order: 3;
+  }
+  .thnc-header__toggle span { height: 4px; background: #fff; border-radius: 1px; transition: .3s; }
+  .thnc-header.is-open .thnc-header__toggle span:nth-child(1) { transform: translateY(10px) rotate(45deg); }
+  .thnc-header.is-open .thnc-header__toggle span:nth-child(2) { opacity: 0; }
+  .thnc-header.is-open .thnc-header__toggle span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
+  .thnc-header.is-open .thnc-header__pill {
+    display: block; position: absolute; top: 100%; left: 0; right: 0; border-radius: 0; padding: 0; background: #fff;
+    max-height: calc(100vh - 80px); overflow: auto;
+  }
+  .thnc-header.is-open .thnc-header__search { display: none; }
+  .thnc-nav > ul { flex-direction: column; }
+  .thnc-nav > ul > li > a { justify-content: center; color: #000; padding: 10px; border-bottom: 1px solid #e8e8e8; }
+  .thnc-nav > ul > li > a:hover { background: #343434; color: #fff; }
+  .thnc-nav .sub { position: static; opacity: 1; visibility: visible; transform: none; background: #fff; border: 0; display: none; }
+  .thnc-nav .has-sub.is-open .sub { display: block; }
+  .thnc-nav .sub a { text-align: center; font-size: 12px; padding: 5px 10px; color: #000; border-bottom: 1px solid #e8e8e8; }
+  .thnc-nav .sub a:hover { background: #343434; color: #fff; }
+}
+/* Phone header: black bar, logo and burger only */
+@media (max-width: 767px) {
+  .thnc-header__bar { background: #000; padding: 10px 20px; min-height: 70px; }
+  .thnc-header__right { display: none; }
+  .thnc-header__logo img { width: 96px; }
+}
+
+/* ------------------------------ FOOTER ------------------------------ */
+.thnc-footer { background: #0F0F0F; padding: 50px 120px; color: #969696; font-family: "Manrope", sans-serif; }
+.thnc-footer svg { width: 1em; height: 1em; flex: none; }
+.thnc-footer a { text-decoration: none; }
+.thnc-footer h2 { margin: 0; }
+.thnc-footer__inner { max-width: 1512px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.thnc-give {
+  width: 90%; margin-top: -250px; padding: 100px; display: flex; flex-direction: column; gap: 10px; position: relative;
+  background: #0F0F0F url("https://thehopenation.church/wp-content/uploads/2025/05/bf5a02c06aad299fbbeef4a7ed3db689b0a6c90b.png") center / cover no-repeat;
+}
+.thnc-give__row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 100px; }
+.thnc-give__title { font-family: "Schabo", "Anton", sans-serif; font-weight: 400; font-size: 80px; line-height: 1; color: #D40027; }
+.thnc-give__title--white { color: #fff; }
+.thnc-give__btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 15px 30px; border-radius: 2px;
+  background: #fff; color: #0F0F0F; box-shadow: 0 3px 7px 1px #fff;
+  font-family: "Inter", sans-serif; font-size: 13px; font-weight: 500; transition: .4s;
+}
+.thnc-give__btn svg { font-size: 16px; }
+.thnc-give__btn:hover { background: #D40027; color: #fff; }
+.thnc-give__text { max-width: 50%; margin: 10px 0 0; font-family: "Inter", sans-serif; font-size: 18px; line-height: 1.5; color: #C6C6C6; }
+
+.thnc-footer__grid { width: 100%; margin-top: 80px; display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+.thnc-footer__logo img { width: 36%; max-width: 70%; min-width: 120px; height: auto; opacity: .52; }
+.thnc-footer__cols { display: flex; justify-content: space-between; gap: 50px; }
+.thnc-footer__col { display: flex; flex-direction: column; gap: 20px; }
+.thnc-footer__col h2 { font-family: "Inter", sans-serif; font-size: 12px; font-weight: 600; color: #fff; }
+.thnc-footer__col p + h2 { margin-top: 0; }
+.thnc-footer__link { font-size: 16px; color: #969696; transition: color .3s; }
+.thnc-footer__link:hover { color: #fff; }
+.thnc-footer__icon { display: flex; gap: 12px; align-items: flex-start; margin: 0; font-size: 14px; line-height: 1.6; letter-spacing: .1px; }
+.thnc-footer__icon svg { font-size: 19px; color: #C6C6C6; margin-top: 2px; }
+.thnc-footer__icon a { color: #969696; }
+.thnc-footer__icon a:hover { color: #fff; }
+.thnc-footer__social { display: inline-flex; align-items: center; gap: 15px; font-size: 14px; color: #969696; transition: color .3s; }
+.thnc-footer__social svg { font-size: 14px; }
+.thnc-footer__social:hover { color: #B93A36; }
+.thnc-footer__bottom {
+  width: 100%; margin-top: 60px; padding-top: 28px; border-top: 1px solid #262626;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px;
+}
+.thnc-footer__legal { display: flex; flex-wrap: wrap; gap: 24px; }
+.thnc-footer__legal a { color: #969696; }
+.thnc-footer__legal a:hover { color: #fff; }
+.thnc-footer__lang { display: inline-flex; align-items: center; gap: 8px; }
+
+@media (max-width: 1366px) { .thnc-footer { padding: 50px; } }
+@media (max-width: 1024px) {
+  .thnc-give { margin-top: -200px; padding: 40px; gap: 20px; width: 100%; }
+  .thnc-give__title { font-size: 60px; }
+  .thnc-give__text { max-width: 80%; }
+  .thnc-footer__grid { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 767px) {
+  .thnc-footer { padding: 50px 20px 110px; }
+  .thnc-give { padding: 36px 24px; }
+  .thnc-give__row { gap: 20px; }
+  .thnc-give__title { font-size: 44px; }
+  .thnc-give__text { max-width: 100%; font-size: 16px; }
+  .thnc-footer__cols { flex-direction: column; gap: 40px; }
+  .thnc-footer__bottom { flex-direction: column; align-items: flex-start; }
+}

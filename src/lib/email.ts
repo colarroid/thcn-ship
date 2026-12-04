@@ -1,0 +1,100 @@
+import 'server-only';
+import { emailConfig } from '@/lib/config';
+import { STEPS, displayValue, isVisible, oppLabel, rankedOpportunities, stepVisible, type Answers } from '@/lib/form/rules';
+
+/* The applicant's confirmation email, sent with Resend (https://resend.com) when RESEND_API_KEY is set.
+   It matches the copy shown on the form's confirmation screen. */
+
+const esc = (s: unknown) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const SCAM = 'The Hope Nation Church will never ask you to pay any money to apply for or receive any part of this scholarship.';
+
+function answerRows(a: Answers) {
+  const rows: [string, string][] = [];
+  for (const step of STEPS) {
+    if (!stepVisible(step, a)) continue;
+    for (const f of step.fields) {
+      if (!isVisible(f, a) || ['file', 'checkbox', 'heading', 'checkboxes', 'ranking'].includes(f.type)) continue;
+      const v = displayValue(f, a);
+      if (v) rows.push([f.label || f.id, v]);
+    }
+  }
+  return rows;
+}
+
+function applied(a: Answers) {
+  return rankedOpportunities(a).map((o) => {
+    if (o !== 'internship') return { label: oppLabel(o), extra: '' };
+    const first = String(a.track_first || ''), second = String(a.track_second || '');
+    return { label: oppLabel(o), extra: first ? `First choice: ${first}${second ? `; second choice: ${second}` : ''}` : '' };
+  });
+}
+
+export function confirmationEmail(ref: string, a: Answers, fileCount: number) {
+  const name = String(a.full_name || '').split(' ')[0] || 'there';
+  const subject = `Your application to The Hope Nation Church Scholarship — ${ref}`;
+  const rows = answerRows(a);
+  rows.push(['Documents uploaded', `${fileCount} files`]);
+  const list = applied(a);
+
+  const text = [
+    `Hello ${name},`, '',
+    'Thank you for applying for The Hope Nation Church Scholarship 2026/2027. We have received your application.', '',
+    `Your reference number is ${ref}. Please keep it.`, '',
+    'You applied for:', ...list.map((x, i) => `${i + 1}. ${x.label}${x.extra ? ` (${x.extra})` : ''}`), '',
+    'Your answers:', ...rows.map(([k, v]) => `${k}: ${v}`), '',
+    'Shortlisted applicants will be contacted by phone.', '', SCAM, '',
+    'Questions? Contact info@thehopenation.church.', '', 'The Hope Nation Church',
+  ].join('\n');
+
+  const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px 12px;background:#f5f5f5;font-family:Inter,Arial,sans-serif;color:#333">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden">
+<tr><td style="background:#0f0f0f;border-bottom:3px solid #D40027;padding:22px 28px">
+  <span style="font-family:Impact,'Arial Narrow',sans-serif;font-size:22px;letter-spacing:.5px;text-transform:uppercase;color:#ffffff">The Hope Nation Church</span><br>
+  <span style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#c6c6c6">Scholarship 2026/2027</span>
+</td></tr>
+<tr><td style="padding:28px;font-size:15px;line-height:1.65">
+  <p style="margin:0 0 14px;font-weight:600;color:#121212">Hello ${esc(name)},</p>
+  <p style="margin:0 0 14px">Thank you for applying for The Hope Nation Church Scholarship 2026/2027. We have received your application.</p>
+  <div style="margin:20px 0;padding:18px;border:1px dashed #c9c9c9;border-radius:10px;background:#fafafa;text-align:center">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a7a7a">Your reference number</div>
+    <div style="font-family:Impact,'Arial Narrow',sans-serif;font-size:32px;letter-spacing:1.5px;color:#121212">${esc(ref)}</div>
+    <div style="font-size:12px;color:#7a7a7a">Please keep it.</div>
+  </div>
+  <p style="margin:24px 0 8px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6a6a6a">You applied for</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e6e6;border-radius:10px">
+  ${list.map((x, i) => `<tr><td style="padding:12px 14px;${i ? 'border-top:1px solid #e6e6e6;' : ''}"><strong style="color:#121212">${i + 1}. ${esc(x.label)}</strong>${x.extra ? `<br><span style="font-size:13px;color:#6a6a6a">${esc(x.extra)}</span>` : ''}</td></tr>`).join('')}
+  </table>
+  <p style="margin:24px 0 8px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6a6a6a">Your answers</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e6e6;border-radius:10px;font-size:13.5px">
+  ${rows.map(([k, v], i) => `<tr style="background:${i % 2 ? '#fafafa' : '#ffffff'}"><td style="padding:10px 14px;color:#6a6a6a;vertical-align:top;width:40%">${esc(k)}</td><td style="padding:10px 14px;color:#121212;white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}
+  </table>
+  <p style="margin:20px 0 14px">Shortlisted applicants will be contacted by phone.</p>
+  <p style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#fff4f5;color:#8a0019;font-size:14px"><strong>${SCAM}</strong></p>
+  <p style="margin:0;font-weight:700;color:#121212">The Hope Nation Church</p>
+</td></tr>
+<tr><td style="padding:16px 28px;background:#fafafa;border-top:1px solid #e6e6e6;font-size:13px;color:#7a7a7a;text-align:center">Questions? Contact <a href="mailto:info@thehopenation.church" style="color:#D40027">info@thehopenation.church</a></td></tr>
+</table></td></tr></table></body></html>`;
+
+  return { subject, html, text };
+}
+
+/* true when sent; false when email isn't set up or the provider refused (the application is saved either way). */
+export async function sendConfirmation(to: string, ref: string, a: Answers, fileCount: number): Promise<boolean> {
+  const cfg = emailConfig();
+  if (!cfg.resendKey || !to) return false;
+  const { subject, html, text } = confirmationEmail(ref, a, fileCount);
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${cfg.resendKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: cfg.from, to: [to], reply_to: cfg.replyTo, subject, html, text }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) console.error('Confirmation email failed:', res.status, (await res.text()).slice(0, 300));
+    return res.ok;
+  } catch (e) {
+    console.error('Confirmation email failed:', e);
+    return false;
+  }
+}

@@ -1,0 +1,82 @@
+import 'server-only';
+
+/* All settings come from environment variables (see .env.example).
+   Without the Supabase / Cloudinary keys the app runs in LOCAL TEST MODE: applications
+   are saved to .data/db.json and documents to .data/uploads on this computer. */
+
+const env = (name: string) => (process.env[name] || '').trim();
+
+export type WindowState = 'upcoming' | 'open' | 'closed';
+
+/* Mon 7 Dec 2026 00:00 WAT and Mon 21 Dec 2026 23:59:59 WAT (WAT = UTC+1) */
+const DEFAULT_OPENS = '2026-12-07T00:00:00+01:00';
+const DEFAULT_CLOSES = '2026-12-21T23:59:59+01:00';
+/* Applications started before the deadline may still arrive a little after it. */
+const GRACE_MS = 30 * 60 * 1000;
+
+function parseDate(value: string, fallback: string) {
+  const t = Date.parse(value || fallback);
+  return Number.isFinite(t) ? t : Date.parse(fallback);
+}
+
+export function applicationWindow() {
+  const forced = env('APPLICATIONS_FORCE_STATE');
+  return {
+    opensAt: parseDate(env('APPLICATIONS_OPEN_AT'), DEFAULT_OPENS),
+    closesAt: parseDate(env('APPLICATIONS_CLOSE_AT'), DEFAULT_CLOSES),
+    forceState: (['upcoming', 'open', 'closed'].includes(forced) ? forced : '') as WindowState | '',
+  };
+}
+
+export function windowState(now = Date.now(), withGrace = false): WindowState {
+  const w = applicationWindow();
+  if (w.forceState) return w.forceState;
+  if (now < w.opensAt) return 'upcoming';
+  return now <= w.closesAt + (withGrace ? GRACE_MS : 0) ? 'open' : 'closed';
+}
+
+export const supabaseConfig = () => ({
+  url: env('SUPABASE_URL'),
+  serviceKey: env('SUPABASE_SERVICE_ROLE_KEY'),
+});
+export const hasSupabase = () => !!(supabaseConfig().url && supabaseConfig().serviceKey);
+
+export const cloudinaryConfig = () => {
+  /* Either CLOUDINARY_URL=cloudinary://key:secret@cloud, or the three separate values. */
+  const url = env('CLOUDINARY_URL');
+  const m = url.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/);
+  return {
+    cloudName: m ? m[3] : env('CLOUDINARY_CLOUD_NAME'),
+    apiKey: m ? m[1] : env('CLOUDINARY_API_KEY'),
+    apiSecret: m ? m[2] : env('CLOUDINARY_API_SECRET'),
+    folder: env('CLOUDINARY_FOLDER') || 'thnc-scholarship/2026-2027',
+  };
+};
+export const hasCloudinary = () => {
+  const c = cloudinaryConfig();
+  return !!(c.cloudName && c.apiKey && c.apiSecret);
+};
+
+/* Local test mode is never allowed on a real deployment: there, missing keys are an error. */
+export function assertStorageConfigured() {
+  if (process.env.VERCEL && (!hasSupabase() || !hasCloudinary())) {
+    throw new Error('Supabase and Cloudinary must be configured on the server (see README).');
+  }
+}
+
+export function sessionSecret() {
+  const s = env('SESSION_SECRET');
+  if (s.length >= 32) return s;
+  if (process.env.NODE_ENV === 'production') throw new Error('SESSION_SECRET must be set (32+ characters).');
+  return 'local-test-mode-session-secret-change-me-0000';
+}
+
+export const emailConfig = () => ({
+  resendKey: env('RESEND_API_KEY'),
+  from: env('EMAIL_FROM') || 'The Hope Nation Church <scholarship@thehopenation.church>',
+  replyTo: env('EMAIL_REPLY_TO') || 'info@thehopenation.church',
+});
+
+export const siteUrl = () => env('SITE_URL').replace(/\/$/, '');
+
+export const TIME_ZONE = 'Africa/Lagos';

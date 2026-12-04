@@ -1,0 +1,38 @@
+{
+  "name": "thnc-scholarship",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build:site": "node scripts/build-site.mjs",
+    "predev": "node scripts/build-site.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/build-site.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "admin:create": "node scripts/create-admin.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
+    "exceljs": "^4.4.0",
+    "jose": "^6.2.19",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}
