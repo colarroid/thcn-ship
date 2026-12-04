@@ -3,9 +3,9 @@
    footer (610), so the page can be reviewed on its own. On WordPress the
    theme adds the real header and footer, so none of this is pasted there.
    ========================================================================== */
+/* Schabo is served from this site (public/fonts): the church site doesn't allow other sites to load its fonts. */
 @font-face { font-family: "Schabo"; font-display: swap;
-  src: url("https://thehopenation.church/wp-content/uploads/2025/06/SCHABO.woff2") format("woff2"),
-       url("https://thehopenation.church/wp-content/uploads/2025/06/SCHABO.woff") format("woff"); }
+  src: url("/fonts/Schabo.woff2") format("woff2"), url("/fonts/Schabo.woff") format("woff"); }
 @font-face { font-family: "Reckless Neue"; font-display: swap;
   src: url("https://thehopenation.church/wp-content/uploads/2025/06/RecklessNeue-Regular.woff2") format("woff2"),
        url("https://thehopenation.church/wp-content/uploads/2025/06/RecklessNeue-Regular.woff") format("woff"); }

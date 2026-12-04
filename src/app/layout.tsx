@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
-import { Anton, Inter, Manrope } from 'next/font/google';
+import { Inter, Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
 /* Used by the admin dashboard only: the public pages are static files with their own styles.
-   Anton stands in for the site's Schabo display face. */
+   Schabo is the church's display face, the same files the public pages use (public/fonts). */
 const inter = Inter({ subsets: ['latin'], variable: '--f-body' });
 const manrope = Manrope({ subsets: ['latin'], variable: '--f-ui' });
-const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--f-display' });
+const schabo = localFont({
+  src: [{ path: '../../public/fonts/Schabo.woff2', weight: '400' }],
+  variable: '--f-display',
+  fallback: ['Impact', 'sans-serif'],
+});
 
 export const metadata: Metadata = {
   title: { default: 'Scholarship admin – The Hope Nation Church', template: '%s – Scholarship admin' },
@@ -16,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable} ${anton.variable}`}>
+    <html lang="en" className={`${inter.variable} ${manrope.variable} ${schabo.variable}`}>
       <body>{children}</body>
     </html>
   );
