@@ -337,25 +337,35 @@
 .thnc-sch #terms .sch-h3 { font-size: 22px; margin-top: 36px; }
 
 /* ============================== FAQ ============================== */
-.thnc-sch .sch-faq-grid { display: grid; grid-template-columns: 1fr 1.8fr; gap: 80px; align-items: start; }
-.thnc-sch .sch-faq-grid__head { position: sticky; top: 120px; }
-.thnc-sch .sch-faq { border-top: 1px solid var(--line-light); }
-.thnc-sch .sch-faq__item { border-bottom: 1px solid var(--line-light); }
+/* Centred heading, then the questions as light cards in two columns (each column stacks on its own,
+   so opening a question never moves cards between columns). */
+.thnc-sch .sch-faq-head { text-align: center; max-width: 640px; margin: 0 auto 48px; }
+.thnc-sch .sch-pill {
+  display: inline-block; margin-bottom: 18px; padding: 5px 12px; border-radius: 100px;
+  border: 1px solid var(--line-light); background: var(--soft);
+  font-family: var(--f-ui); font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-2);
+}
+.thnc-sch .sch-faq-head .sch-h2 { font-size: 52px; line-height: 1.1; letter-spacing: -1.4px; margin-bottom: 14px; }
+.thnc-sch .sch-faq-head__lead { font-size: 16px; line-height: 1.6; color: #5A5A5A; }
+.thnc-sch .sch-faq-head__lead a { color: var(--ink-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.thnc-sch .sch-faq-head__lead a:hover { color: var(--red); }
+.thnc-sch .sch-faq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.thnc-sch .sch-faq__col { display: grid; gap: 10px; }
+.thnc-sch .sch-faq__item { background: var(--soft); border-radius: 12px; transition: background-color .2s; }
+.thnc-sch .sch-faq__item:hover { background: #EFEFEF; }
 .thnc-sch .sch-faq__item h3 { font-size: inherit; margin: 0; }
 .thnc-sch .sch-faq__btn {
-  all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
-  display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0;
-  font-family: var(--f-ui); font-size: 17px; font-weight: 600; line-height: 1.45; color: var(--ink-2);
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer; border-radius: 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 24px;
+  font-family: var(--f-ui); font-size: 17px; font-weight: 600; line-height: 1.45; letter-spacing: -.2px; color: var(--ink-2);
   transition: color .2s;
 }
 .thnc-sch .sch-faq__btn:hover { color: var(--red); }
-.thnc-sch .sch-faq__btn span { position: relative; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #D6D6D6; flex: none; transition: background-color .2s, border-color .2s, transform .3s; }
-.thnc-sch .sch-faq__btn span::before, .thnc-sch .sch-faq__btn span::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; background: currentColor; transform: translate(-50%, -50%); }
-.thnc-sch .sch-faq__btn span::after { transform: translate(-50%, -50%) rotate(90deg); transition: opacity .2s; }
-.thnc-sch .sch-faq__btn[aria-expanded="true"] { color: var(--red); }
-.thnc-sch .sch-faq__btn[aria-expanded="true"] span { background: var(--red); border-color: var(--red); color: var(--white); }
-.thnc-sch .sch-faq__btn[aria-expanded="true"] span::after { opacity: 0; }
-.thnc-sch .sch-faq__a { padding: 0 52px 24px 0; font-size: 15px; color: #3A3A3A; display: grid; gap: 10px; }
+.thnc-sch .sch-faq__btn span { position: relative; width: 16px; height: 16px; flex: none; color: var(--ink-2); }
+.thnc-sch .sch-faq__btn span::before, .thnc-sch .sch-faq__btn span::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
+.thnc-sch .sch-faq__btn span::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .25s, opacity .2s; }
+.thnc-sch .sch-faq__btn[aria-expanded="true"] span::after { transform: translate(-50%, -50%) rotate(0); opacity: 0; }
+.thnc-sch .sch-faq__a { padding: 0 24px 22px; font-size: 15px; line-height: 1.6; color: #4A4A4A; display: grid; gap: 10px; }
 
 /* ============================== FINAL CTA ============================== */
 /* The footer's "Want to give" card is pulled up 250px (200px on tablet) over this section. */
@@ -538,7 +548,7 @@
   display: flex; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid #DDD;
   font-family: var(--f-ui); font-size: 15px; font-weight: 600; text-decoration: none; color: var(--ink-2); transition: color .2s, padding .2s;
 }
-.thnc-sch .sch-jump a span { font-family: var(--f-display); font-weight: 400; font-size: 18px; color: var(--red); min-width: 54px; }
+.thnc-sch .sch-jump a span { font-family: var(--f-display); font-weight: 400; font-size: 18px; color: var(--red); min-width: 76px; white-space: nowrap; }
 .thnc-sch .sch-jump a:hover { color: var(--red); padding-left: 6px; }
 .thnc-sch .sch-terms-list { display: grid; gap: 20px; }
 .thnc-sch .sch-tcard-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -573,9 +583,9 @@
   .thnc-sch .sch-offers, .thnc-sch .sch-cards { grid-template-columns: 1fr 1fr; }
   .thnc-sch .sch-offer:last-child, .thnc-sch .sch-card:last-child { grid-column: 1 / -1; }
   .thnc-sch .sch-hero__foot { flex-direction: column; align-items: flex-start; }
-  .thnc-sch .sch-about__grid, .thnc-sch .sch-split, .thnc-sch .sch-faq-grid { grid-template-columns: 1fr; gap: 48px; }
+  .thnc-sch .sch-about__grid, .thnc-sch .sch-split { grid-template-columns: 1fr; gap: 48px; }
   .thnc-sch .sch-about__photo { max-width: 640px; }
-  .thnc-sch .sch-faq-grid__head { position: static; }
+  .thnc-sch .sch-faq { grid-template-columns: 1fr; }
   .thnc-sch .sch-steps { grid-template-columns: 1fr 1fr; }
   .thnc-sch .sch-steps li:nth-child(3) { padding-left: 0; border-left: 0; }
   .thnc-sch .sch-steps li:nth-child(n+3) { border-top: 1px solid var(--line); margin-top: 28px; }
@@ -664,9 +674,10 @@
   .thnc-sch .sch-timeline li { padding: 0 0 36px 28px; }
   .thnc-sch .sch-timeline li::before { top: 4px; left: -7px; }
   .thnc-sch .sch-timeline__date { font-size: 40px; margin-top: 8px; }
-  .thnc-sch .sch-faq-grid { gap: 24px; }
-  .thnc-sch .sch-faq__btn { font-size: 16px; padding: 18px 0; }
-  .thnc-sch .sch-faq__a { padding-right: 0; }
+  .thnc-sch .sch-faq-head { margin-bottom: 32px; }
+  .thnc-sch .sch-faq-head .sch-h2 { font-size: 36px; letter-spacing: -.8px; }
+  .thnc-sch .sch-faq__btn { font-size: 16px; padding: 18px 20px; }
+  .thnc-sch .sch-faq__a { padding: 0 20px 18px; }
   .thnc-sch .sch-cta { padding-bottom: 290px; }
   .thnc-sch .sch-cta__title { font-size: 52px; }
   .thnc-sch .sch-share h3 { font-size: 22px; }

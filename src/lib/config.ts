@@ -19,12 +19,19 @@ function parseDate(value: string, fallback: string) {
   return Number.isFinite(t) ? t : Date.parse(fallback);
 }
 
+/* TEMPORARY (added 4 Dec 2026, on request): the form is open before the opening date.
+   It switches itself off on the opening date, when the normal dates take over.
+   Set to false to close the form again before then. APPLICATIONS_FORCE_STATE, if set, still wins. */
+const OPEN_EARLY = true;
+
 export function applicationWindow() {
   const forced = env('APPLICATIONS_FORCE_STATE');
+  const opensAt = parseDate(env('APPLICATIONS_OPEN_AT'), DEFAULT_OPENS);
+  const early = OPEN_EARLY && Date.now() < opensAt ? 'open' : '';
   return {
-    opensAt: parseDate(env('APPLICATIONS_OPEN_AT'), DEFAULT_OPENS),
+    opensAt,
     closesAt: parseDate(env('APPLICATIONS_CLOSE_AT'), DEFAULT_CLOSES),
-    forceState: (['upcoming', 'open', 'closed'].includes(forced) ? forced : '') as WindowState | '',
+    forceState: ((['upcoming', 'open', 'closed'].includes(forced) ? forced : '') || early) as WindowState | '',
   };
 }
 
