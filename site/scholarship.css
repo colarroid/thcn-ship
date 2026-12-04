@@ -257,7 +257,7 @@
 .thnc-sch .sch-feature__post { font-size: 15px; color: var(--grey); }
 .thnc-sch .sch-ticks--light li { color: #DADADA; }
 .thnc-sch .sch-feature__note { font-size: 14px; line-height: 1.6; color: var(--muted); }
-.thnc-sch .sch-feature__box { margin-top: auto; padding: 24px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+.thnc-sch .sch-feature__box { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line); }
 .thnc-sch .sch-feature__box h4 { font-family: var(--f-ui); font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
 .thnc-sch .sch-feature__box > p { font-size: 14px; }
 .thnc-sch .sch-feature__keep { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
@@ -661,7 +661,7 @@
   .thnc-sch .sch-feature__keep { grid-template-columns: 1fr; }
   .thnc-sch .sch-bento__card .sch-tags { grid-template-columns: 1fr 1fr; }
   .thnc-sch .sch-bento__card .sch-tags li { min-height: 80px; padding: 12px 14px; }
-  .thnc-sch .sch-feature__box { padding: 18px; }
+  .thnc-sch .sch-feature__box { padding-top: 20px; }
   .thnc-sch .sch-docs__main { padding: 24px 18px 22px; }
   .thnc-sch .sch-docs__ask { font-size: 19px; }
   .thnc-sch .sch-seg { display: grid; grid-template-columns: 1fr 1fr 1fr; width: 100%; }
