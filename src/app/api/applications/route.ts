@@ -14,7 +14,11 @@ import { DuplicateApplicationError, store } from '@/lib/store';
    4. no application exists yet for this email, phone, matric number or JAMB number
    then saves it, and sends the confirmation email. */
 export async function POST(req: Request) {
-  if (windowState(Date.now(), true) !== 'open') {
+  const state = windowState(Date.now(), true);
+  if (state === 'upcoming') {
+    return fail(403, 'Applications for The Hope Nation Church Scholarship 2026/2027 aren’t open yet. Please come back when they open.', { code: 'upcoming' });
+  }
+  if (state !== 'open') {
     return fail(403, 'Applications for The Hope Nation Church Scholarship 2026/2027 are now closed.', { code: 'closed' });
   }
   if (!allow(`submit:${await clientIp()}`, 10, 10 * 60_000)) return fail(429, TOO_MANY);
