@@ -19,11 +19,22 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   if (!allow(`login-ip:${ip}`, 20, 15 * 60_000) || !allow(`login-email:${email}`, 8, 15 * 60_000)) {
     return { error: 'Too many attempts. Please wait 15 minutes and try again.', email };
   }
-  const admin = await checkPassword(email, password);
+  let admin;
+  try {
+    admin = await checkPassword(email, password);
+  } catch (e) {
+    console.error('Sign-in failed:', e);
+    return { error: 'Sign-in isn’t working on the server right now: the database couldn’t be reached. Check the Supabase settings (see README).', email };
+  }
   if (!admin) return { error: 'That email address and password don’t match an admin account.', email };
 
-  await createSession(admin.id);
-  await store().touchAdminLogin(admin.id);
+  try {
+    await createSession(admin.id);
+  } catch (e) {
+    console.error('Sign-in failed:', e);
+    return { error: 'Sign-in isn’t set up on the server yet: SESSION_SECRET is missing or shorter than 32 characters (see README).', email };
+  }
+  await store().touchAdminLogin(admin.id).catch((e) => console.error('Recording the sign-in time failed:', e));
   const next = String(form.get('next') || '');
   redirect(next.startsWith('/administrator') && !next.startsWith('//') ? next : '/administrator');
 }

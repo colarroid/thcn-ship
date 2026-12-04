@@ -32,7 +32,7 @@ The scholarship page, the application form and the admin dashboard, as one Next.
 ## Deploy (Vercel)
 
 1. Import the repository in Vercel (framework: Next.js; the defaults are right).
-2. Add the environment variables from `.env.example`.
+2. Add the environment variables from `.env.example`. **`SESSION_SECRET` is required**: without it (32+ random characters) admins can't sign in. Make one with `node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"`.
 3. Settings → Domains: add the subdomain, then add the CNAME record it shows at the DNS provider for `thehopenation.church`.
 4. Before applications open, make sure `APPLICATIONS_FORCE_STATE` is empty so the page follows the dates.
 
