@@ -21,7 +21,6 @@
   var APPLY_URL = '{{APPLY_URL}}';
   var OPENS_AT = CFG.opensAt || Date.UTC(2026, 11, 6, 23, 0, 0);
   var CLOSES_AT = CFG.closesAt || Date.UTC(2026, 11, 21, 22, 59, 59, 999);
-  var DAY = 864e5;
 
   var root = document.getElementById('thnc-scholarship');
   if (!root) return;
@@ -40,6 +39,19 @@
   }
   var state = getState();
 
+  /* Dates in Lagos time, e.g. "Monday, 7 December 2026", from the configured window. */
+  function lagos(t, opts) {
+    return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Africa/Lagos' }, opts)).format(new Date(t));
+  }
+  function longDate(t) {
+    return lagos(t, { weekday: 'long' }) + ', ' + lagos(t, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  var OPENS_TEXT = 'Applications open on ' + longDate(OPENS_AT);
+  function closesText() {
+    if (lagos(Date.now(), { dateStyle: 'short' }) === lagos(CLOSES_AT, { dateStyle: 'short' })) return 'Applications close today at 11:59pm';
+    return 'Applications close on ' + longDate(CLOSES_AT);
+  }
+
   function applyHref(forWhat) {
     return APPLY_URL + (forWhat ? (APPLY_URL.indexOf('?') > -1 ? '&' : '?') + 'for=' + forWhat : '');
   }
@@ -54,18 +66,15 @@
         a.setAttribute('aria-disabled', 'true');
         a.removeAttribute('href');
         a.setAttribute('role', 'link');
-        a.title = 'Applications open on Monday, 7 December 2026';
+        a.title = OPENS_TEXT;
       } else {
         a.setAttribute('href', applyHref(a.getAttribute('data-for')));
       }
     });
     $$('.window-status').forEach(function (pill) {
       pill.setAttribute('data-state', state);
-      if (state === 'upcoming') pill.textContent = 'Applications open on Monday, 7 December 2026';
-      if (state === 'open') {
-        var d = Math.max(1, Math.ceil((CLOSES_AT - Date.now()) / DAY));
-        pill.textContent = d + (d === 1 ? ' day' : ' days') + ' left to apply';
-      }
+      if (state === 'upcoming') pill.textContent = OPENS_TEXT;
+      if (state === 'open') pill.textContent = closesText();
       if (state === 'closed') pill.textContent = 'Applications are now closed';
     });
   }
@@ -219,7 +228,7 @@
       }
       var next;
       if (state === 'open') next = '<a class="sch-btn sch-btn--primary" href="' + applyHref() + '">Apply now</a>';
-      else if (state === 'upcoming') next = '<p><strong>Applications open on Monday, 7 December 2026.</strong> Come back then — it takes about 15 minutes.</p>';
+      else if (state === 'upcoming') next = '<p><strong>' + OPENS_TEXT + '.</strong> Come back then — it takes about 15 minutes.</p>';
       else next = '<p><strong>Applications are now closed.</strong></p>';
       result.innerHTML = '<div class="sch-result sch-result--yes"><h3>You can apply</h3>' +
         '<p>Based on your answers, you can apply for The Hope Nation Church Scholarship.</p>' + next + '</div>';
