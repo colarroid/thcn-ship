@@ -1,5 +1,5 @@
 import 'server-only';
-import { emailConfig, emailEnabled } from '@/lib/config';
+import { emailConfig, emailEnabled, siteUrl } from '@/lib/config';
 import { STEPS, displayValue, isVisible, oppLabel, rankedOpportunities, stepVisible, type Answers } from '@/lib/form/rules';
 
 /* The applicant's confirmation email, sent with Mailgun (https://www.mailgun.com) when MAILGUN_API_KEY and MAILGUN_DOMAIN are set.
@@ -9,6 +9,17 @@ const esc = (s: unknown) => String(s == null ? '' : s).replace(/&/g, '&amp;').re
 const SCAM = 'The Hope Nation Church will never ask you to pay any money to apply for or receive any part of this scholarship.';
 /* The applicants' WhatsApp group (the same link is on the confirmation page, site/vendor/form.js). */
 const WA_GROUP = 'https://chat.whatsapp.com/Jn1LjBCUGdoKJpIBCyLiB0';
+/* The church's details, as in the site footer (site/footer.html). */
+const ADDRESS = ['The Hope Nation Church', 'Tripple C. Event Center', '8/9 Commercial Avenue, Sabo, Yaba, Lagos'];
+const PHONES = [['(+234) 707 610 3456', '+2347076103456'], ['(+234) 707 684 5799', '+2347076845799']];
+const SOCIALS = [
+  ['Instagram', 'https://www.instagram.com/thehopenationchurch'],
+  ['Telegram', 'https://t.me/+6jvG-kZdvYVjNzg8'],
+  ['YouTube', 'https://www.youtube.com/@thehopenationchurch'],
+  ['Spotify', 'https://open.spotify.com/show/0cdAHhKAR3u2YiMeQsXIeG'],
+];
+/* Images in email need a full address: the white logo from this site's public/assets. */
+const logoUrl = () => `${siteUrl() || 'https://scholarship.thehopenation.church'}/assets/HH-logo-white.png`;
 
 function answerRows(a: Answers) {
   const rows: [string, string][] = [];
@@ -47,14 +58,16 @@ export function confirmationEmail(ref: string, a: Answers, fileCount: number) {
     'Shortlisted applicants will be contacted by phone.', '',
     `For more information, join our WhatsApp group: ${WA_GROUP}`, '', SCAM, '',
     'Questions? Contact info@thehopenation.church.', '', 'The Hope Nation Church',
+    '', '—', ADDRESS.join(', '), PHONES.map(([label]) => label).join(' · '), 'info@thehopenation.church',
+    ...SOCIALS.map(([label, url]) => `${label}: ${url}`),
   ].join('\n');
 
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px 12px;background:#f5f5f5;font-family:Inter,Arial,sans-serif;color:#333">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden">
 <tr><td style="background:#0f0f0f;border-bottom:3px solid #D40027;padding:22px 28px">
-  <span style="font-family:Impact,'Arial Narrow',sans-serif;font-size:22px;letter-spacing:.5px;text-transform:uppercase;color:#ffffff">The Hope Nation Church</span><br>
-  <span style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#c6c6c6">Scholarship 2026/2027</span>
+  <a href="https://thehopenation.church" style="text-decoration:none"><img src="${esc(logoUrl())}" width="132" height="60" alt="The Hope Nation Church" style="display:block;border:0;width:132px;height:60px;font-family:Impact,'Arial Narrow',sans-serif;font-size:18px;text-transform:uppercase;color:#ffffff"></a>
+  <div style="margin-top:12px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#c6c6c6">Scholarship 2026/2027</div>
 </td></tr>
 <tr><td style="padding:28px;font-size:15px;line-height:1.65">
   <p style="margin:0 0 14px;font-weight:600;color:#121212">Hello ${esc(name)},</p>
@@ -78,6 +91,11 @@ export function confirmationEmail(ref: string, a: Answers, fileCount: number) {
   <p style="margin:0;font-weight:700;color:#121212">The Hope Nation Church</p>
 </td></tr>
 <tr><td style="padding:16px 28px;background:#fafafa;border-top:1px solid #e6e6e6;font-size:13px;color:#7a7a7a;text-align:center">Questions? Contact <a href="mailto:info@thehopenation.church" style="color:#D40027">info@thehopenation.church</a></td></tr>
+<tr><td style="padding:24px 28px;background:#0f0f0f;border-top:3px solid #D40027;text-align:center;font-size:13px;line-height:1.7;color:#c6c6c6">
+  <p style="margin:0 0 14px">${SOCIALS.map(([label, url]) => `<a href="${url}" style="color:#ffffff;font-weight:700;text-decoration:none">${label}</a>`).join('<span style="color:#555555">&nbsp;&nbsp;·&nbsp;&nbsp;</span>')}</p>
+  <p style="margin:0 0 10px">${ADDRESS.map(esc).join('<br>')}</p>
+  <p style="margin:0">${PHONES.map(([label, tel]) => `<a href="tel:${tel}" style="color:#c6c6c6;text-decoration:none">${label}</a>`).join('&nbsp;&nbsp;·&nbsp;&nbsp;')}<br><a href="mailto:info@thehopenation.church" style="color:#c6c6c6;text-decoration:none">info@thehopenation.church</a></p>
+</td></tr>
 </table></td></tr></table></body></html>`;
 
   return { subject, html, text };
