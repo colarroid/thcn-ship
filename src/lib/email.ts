@@ -18,10 +18,11 @@ const SOCIALS = [
   ['YouTube', 'https://www.youtube.com/@thehopenationchurch'],
   ['Spotify', 'https://open.spotify.com/show/0cdAHhKAR3u2YiMeQsXIeG'],
 ];
-/* Images in email need a full address. The header is one image (logo and title on black, made by
+/* Images in email need a full address. The logo and title are one image on black (made by
    scripts/make-email-header.mjs) because dark mode recolours backgrounds but not images: a white logo
-   on an HTML background turns invisible when the background is flipped to light. */
-const headerUrl = () => `${siteUrl() || 'https://scholarship.thehopenation.church'}/assets/email-header.png`;
+   on an HTML background turns invisible when the background is flipped to light. The header cell's
+   background is also set as an image (linear-gradient), which Gmail's dark mode leaves alone. */
+const headerUrl = () => `${siteUrl() || 'https://scholarship.thehopenation.church'}/assets/email-header.png?v=2`;
 
 function answerRows(a: Answers) {
   const rows: [string, string][] = [];
@@ -67,8 +68,8 @@ export function confirmationEmail(ref: string, a: Answers, fileCount: number) {
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px 12px;background:#f5f5f5;font-family:Inter,Arial,sans-serif;color:#333">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden">
-<tr><td style="background:#0f0f0f;border-bottom:3px solid #D40027;padding:0;line-height:0;font-size:0">
-  <a href="https://thehopenation.church" style="text-decoration:none"><img src="${esc(headerUrl())}" width="560" alt="The Hope Nation Church — Scholarship 2026/2027" style="display:block;border:0;width:100%;max-width:560px;height:auto;font-family:Arial,sans-serif;font-size:16px;line-height:1.4;font-weight:700;color:#ffffff;padding:0"></a>
+<tr><td bgcolor="#0f0f0f" style="background-color:#0f0f0f;background-image:linear-gradient(#0f0f0f,#0f0f0f);border-bottom:3px solid #D40027;padding:22px 28px">
+  <a href="https://thehopenation.church" style="text-decoration:none"><img src="${esc(headerUrl())}" width="200" height="86" alt="The Hope Nation Church — Scholarship 2026/2027" style="display:block;border:0;width:200px;height:86px;font-family:Arial,sans-serif;font-size:16px;font-weight:700;color:#ffffff"></a>
 </td></tr>
 <tr><td style="padding:28px;font-size:15px;line-height:1.65">
   <p style="margin:0 0 14px;font-weight:600;color:#121212">Hello ${esc(name)},</p>
