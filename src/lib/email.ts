@@ -18,8 +18,10 @@ const SOCIALS = [
   ['YouTube', 'https://www.youtube.com/@thehopenationchurch'],
   ['Spotify', 'https://open.spotify.com/show/0cdAHhKAR3u2YiMeQsXIeG'],
 ];
-/* Images in email need a full address: the white logo from this site's public/assets. */
-const logoUrl = () => `${siteUrl() || 'https://scholarship.thehopenation.church'}/assets/HH-logo-white.png`;
+/* Images in email need a full address. The header is one image (logo and title on black, made by
+   scripts/make-email-header.mjs) because dark mode recolours backgrounds but not images: a white logo
+   on an HTML background turns invisible when the background is flipped to light. */
+const headerUrl = () => `${siteUrl() || 'https://scholarship.thehopenation.church'}/assets/email-header.png`;
 
 function answerRows(a: Answers) {
   const rows: [string, string][] = [];
@@ -65,9 +67,8 @@ export function confirmationEmail(ref: string, a: Answers, fileCount: number) {
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px 12px;background:#f5f5f5;font-family:Inter,Arial,sans-serif;color:#333">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden">
-<tr><td style="background:#0f0f0f;border-bottom:3px solid #D40027;padding:22px 28px">
-  <a href="https://thehopenation.church" style="text-decoration:none"><img src="${esc(logoUrl())}" width="132" height="60" alt="The Hope Nation Church" style="display:block;border:0;width:132px;height:60px;font-family:Impact,'Arial Narrow',sans-serif;font-size:18px;text-transform:uppercase;color:#ffffff"></a>
-  <div style="margin-top:12px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#c6c6c6">Scholarship 2026/2027</div>
+<tr><td style="background:#0f0f0f;border-bottom:3px solid #D40027;padding:0;line-height:0;font-size:0">
+  <a href="https://thehopenation.church" style="text-decoration:none"><img src="${esc(headerUrl())}" width="560" alt="The Hope Nation Church — Scholarship 2026/2027" style="display:block;border:0;width:100%;max-width:560px;height:auto;font-family:Arial,sans-serif;font-size:16px;line-height:1.4;font-weight:700;color:#ffffff;padding:0"></a>
 </td></tr>
 <tr><td style="padding:28px;font-size:15px;line-height:1.65">
   <p style="margin:0 0 14px;font-weight:600;color:#121212">Hello ${esc(name)},</p>
