@@ -15,13 +15,13 @@ The scholarship page, the application form and the admin dashboard, as one Next.
 - **Limits:** 10 MB per document, 5 MB for the passport photograph. They are set in `site/vendor/form-fields.js` (`DOC_10MB`, and `maxMB` on the photo).
 - **Duplicates:** one application per email, phone number, matric number and JAMB number.
 - **Statuses:** New → In review → Next phase → Awarded (with the category), or Declined. Every change and note is kept in the applicant's activity list.
-- **Confirmation email:** sent with Resend if `RESEND_API_KEY` is set.
+- **Confirmation email:** sent with Mailgun if `MAILGUN_API_KEY` and `MAILGUN_DOMAIN` are set.
 
 ## Set up
 
 1. **Supabase.** Create a project and run `supabase/migrations/0001_scholarship.sql` in the SQL editor. Copy the project URL and the `service_role` key (Settings → API). The tables have row-level security on and no policies, so only this server can read them.
 2. **Cloudinary.** Create an account and copy the `CLOUDINARY_URL` from the dashboard (or the cloud name, API key and API secret). Nothing else to set up: uploads are signed per file, and PDFs are read through Cloudinary's private download link, so the account's "PDF and ZIP delivery" setting can stay off.
-3. **Resend** (optional). Add and verify the sending domain, then create an API key.
+3. **Mailgun** (optional). Add and verify the sending domain, then create a sending API key. Set `MAILGUN_REGION=eu` if the domain is in Mailgun's EU region.
 4. **Environment variables.** Copy `.env.example` to `.env.local` and fill it in. Set the same values in Vercel.
 5. **The first admin.**
    ```

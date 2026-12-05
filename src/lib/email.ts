@@ -1,8 +1,8 @@
 import 'server-only';
-import { emailConfig } from '@/lib/config';
+import { emailConfig, emailEnabled } from '@/lib/config';
 import { STEPS, displayValue, isVisible, oppLabel, rankedOpportunities, stepVisible, type Answers } from '@/lib/form/rules';
 
-/* The applicant's confirmation email, sent with Resend (https://resend.com) when RESEND_API_KEY is set.
+/* The applicant's confirmation email, sent with Mailgun (https://www.mailgun.com) when MAILGUN_API_KEY and MAILGUN_DOMAIN are set.
    It matches the copy shown on the form's confirmation screen. */
 
 const esc = (s: unknown) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -86,13 +86,14 @@ export function confirmationEmail(ref: string, a: Answers, fileCount: number) {
 /* true when sent; false when email isn't set up or the provider refused (the application is saved either way). */
 export async function sendConfirmation(to: string, ref: string, a: Answers, fileCount: number): Promise<boolean> {
   const cfg = emailConfig();
-  if (!cfg.resendKey || !to) return false;
+  if (!emailEnabled() || !to) return false;
   const { subject, html, text } = confirmationEmail(ref, a, fileCount);
+  const body = new URLSearchParams({ from: cfg.from, to, subject, html, text, 'h:Reply-To': cfg.replyTo });
   try {
-    const res = await fetch('https://api.resend.com/emails', {
+    const res = await fetch(`${cfg.mailgunBase}/v3/${encodeURIComponent(cfg.mailgunDomain)}/messages`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${cfg.resendKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: cfg.from, to: [to], reply_to: cfg.replyTo, subject, html, text }),
+      headers: { Authorization: `Basic ${Buffer.from(`api:${cfg.mailgunKey}`).toString('base64')}` },
+      body,
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) console.error('Confirmation email failed:', res.status, (await res.text()).slice(0, 300));

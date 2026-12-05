@@ -78,11 +78,19 @@ export function sessionSecret() {
   return 'local-test-mode-session-secret-change-me-0000';
 }
 
+/* Mailgun: the API key, the sending domain as added in Mailgun, and its region (us, or eu for EU-hosted domains). */
 export const emailConfig = () => ({
-  resendKey: env('RESEND_API_KEY'),
+  mailgunKey: env('MAILGUN_API_KEY'),
+  mailgunDomain: env('MAILGUN_DOMAIN'),
+  mailgunBase: env('MAILGUN_REGION').toLowerCase() === 'eu' ? 'https://api.eu.mailgun.net' : 'https://api.mailgun.net',
   from: env('EMAIL_FROM') || 'The Hope Nation Church <scholarship@thehopenation.church>',
   replyTo: env('EMAIL_REPLY_TO') || 'info@thehopenation.church',
 });
+
+export const emailEnabled = () => {
+  const c = emailConfig();
+  return !!(c.mailgunKey && c.mailgunDomain);
+};
 
 export const siteUrl = () => env('SITE_URL').replace(/\/$/, '');
 

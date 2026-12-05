@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { fail, json, readJson, SERVER_ERROR, TOO_MANY } from '@/lib/api';
-import { windowState } from '@/lib/config';
+import { emailEnabled, windowState } from '@/lib/config';
 import { sendConfirmation } from '@/lib/email';
 import { UploadError, verifyUploads } from '@/lib/files';
 import { checkApplication, identityKeys, visibleFields, type UploadedFile } from '@/lib/form/rules';
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     const { id, ref } = await s.createApplication({ answers, files: visibleFiles, keys });
 
     const email = String(answers.email || '');
-    const willEmail = !!process.env.RESEND_API_KEY;
+    const willEmail = emailEnabled();
     if (willEmail) {
       /* sent after the response, so a slow email service doesn't hold up the applicant */
       after(async () => {
