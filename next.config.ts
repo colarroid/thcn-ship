@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      /* The old Vercel address sends everyone to the same page on the church's domain. */
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'thcn-ship.vercel.app' }],
+        destination: 'https://scholarship.thehopenation.church/:path*',
+        permanent: true,
+      },
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/apply.html', destination: '/apply', permanent: true },
       { source: '/admin', destination: '/administrator', permanent: false },
