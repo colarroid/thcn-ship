@@ -198,8 +198,8 @@
     if (vd.differsFrom && val === st.answers[vd.differsFrom]) {
       return 'Choose a different track from your first choice.';
     }
-    if (vd.jamb && !/^[A-Za-z0-9]{8,16}$/.test(val.replace(/\s+/g, ''))) {
-      return 'Enter your JAMB registration number: letters and numbers only, 8 to 16 characters.';
+    if (vd.jamb && !/^[A-Za-z0-9]{8,20}$/.test(val.replace(/\s+/g, ''))) {
+      return 'Enter your JAMB registration number: letters and numbers only, 8 to 20 characters.';
     }
     if (f.type === 'money') {
       if (!/^\d+$/.test(val)) return 'Enter numbers only, for example 180000.';
