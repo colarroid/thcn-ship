@@ -165,12 +165,18 @@ export async function verifyUploads(
 
     if (hasCloudinary()) {
       const { c } = cld();
-      const format = String(meta.format || '').toLowerCase() === 'jpeg' ? 'jpg' : String(meta.format || '').toLowerCase()
-        || (String(meta.publicId || '').endsWith('.pdf') ? 'pdf' : '');
+      const publicId = String(meta.publicId || '');
+      /* PDFs are raw files, which Cloudinary returns without a format: the name's ending says it */
+      let format = String(meta.format || '').toLowerCase();
+      if (format === 'jpeg') format = 'jpg';
+      if (!format && /\.pdf$/i.test(publicId)) format = 'pdf';
       if (!['jpg', 'png', 'pdf'].includes(format)) throw new UploadError('A document couldn’t be checked. Please upload it again.');
       const expected = publicIdFor(c.folder, session, fieldId, format);
-      if (meta.publicId !== expected) throw new UploadError('A document couldn’t be checked. Please upload it again.');
-      const file: StoredFile = { provider: 'cloudinary', name, bytes: 0, format, mime: MIME[format], publicId: expected, resourceType: resourceTypeFor(format) };
+      /* Cloudinary keeps the case of the applicant's file ending: ID.PDF is stored as file_id.PDF */
+      const sameFile = publicId === expected
+        || (format === 'pdf' && publicId.slice(0, -4) === expected.slice(0, -4) && publicId.slice(-4).toLowerCase() === '.pdf');
+      if (!sameFile) throw new UploadError('A document couldn’t be checked. Please upload it again.');
+      const file: StoredFile = { provider: 'cloudinary', name, bytes: 0, format, mime: MIME[format], publicId, resourceType: resourceTypeFor(format) };
       /* Read the first bytes back from Cloudinary: proves the file exists and is the right kind. */
       const res = await fetch(deliveryUrl(file), { headers: { Range: 'bytes=0-15' }, cache: 'no-store' });
       if (!res.ok) throw new UploadError(`We couldn’t find your “${name}”. Please upload it again.`);
