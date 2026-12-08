@@ -137,7 +137,7 @@ export function validateField(f: Field, a: Answers, files: Record<string, Upload
   if (vd.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) return 'Enter a valid email address.';
   if (vd.url && !validUrl(val)) return 'Enter a valid link, for example https://instagram.com/yourname.';
   if (vd.differsFrom && val === str(a[vd.differsFrom as string])) return 'Choose a different track from your first choice.';
-  if (vd.jamb && !/^[A-Za-z0-9]{8,14}$/.test(val.replace(/\s+/g, ''))) return 'Enter your JAMB registration number: letters and numbers only, 8 to 14 characters.';
+  if (vd.jamb && !/^[A-Za-z0-9]{8,16}$/.test(val.replace(/\s+/g, ''))) return 'Enter your JAMB registration number: letters and numbers only, 8 to 16 characters.';
   if (f.type === 'money') {
     if (!/^\d+$/.test(val)) return 'Enter numbers only.';
     if (vd.min !== undefined && Number(val) < (vd.min as number)) return 'Enter an amount greater than zero.';
