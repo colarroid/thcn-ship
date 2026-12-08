@@ -44,7 +44,7 @@
     return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Africa/Lagos' }, opts)).format(new Date(t));
   }
   function longDate(t) {
-    return lagos(t, { weekday: 'long' }) + ', ' + lagos(t, { day: 'numeric', month: 'long', year: 'numeric' });
+    return lagos(t, { weekday: 'long' }) + ', ' + lagos(t, { day: 'numeric', month: 'short', year: 'numeric' });
   }
   var OPENS_TEXT = 'Applications open on ' + longDate(OPENS_AT);
   function closesText() {
