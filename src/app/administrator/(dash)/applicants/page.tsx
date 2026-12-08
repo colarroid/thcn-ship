@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
 import { OPPORTUNITIES, SHORT_LEVEL, oppLabel } from '@/lib/form/rules';
-import { listHref as href, PAGE_SIZE, parseListQuery } from '@/lib/list-query';
+import { redirect } from 'next/navigation';
+import { listHref as href, PAGE_SIZE, pageNumbers, parseListQuery } from '@/lib/list-query';
 import { formatDateTime } from '@/lib/format';
 import { STATUSES, STATUS_INFO } from '@/lib/status';
 import { store } from '@/lib/store';
@@ -25,6 +26,8 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
   const count = (st: string) => counts[tabs.indexOf(st as (typeof tabs)[number])];
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  /* a page past the end (an old link, or the list got shorter): go to the last page */
+  if (q.page! > pages) redirect(`/administrator/applicants${href(q, { page: pages })}`);
   const from = total ? (q.page! - 1) * PAGE_SIZE + 1 : 0;
   const to = Math.min(total, q.page! * PAGE_SIZE);
   const filters = href(q);
@@ -130,10 +133,15 @@ export default async function ApplicantsPage({ searchParams }: { searchParams: P
 
             <div className="pager">
               <span>Showing {from}–{to} of {total}</span>
-              <span className="pager__btns">
-                {q.page! > 1 && <Link className="btn btn--outline btn--sm" href={href(q, { page: q.page! - 1 })}>Previous</Link>}
-                {q.page! < pages && <Link className="btn btn--outline btn--sm" href={href(q, { page: q.page! + 1 })}>Next</Link>}
-              </span>
+              {pages > 1 && (
+                <nav className="pager__btns" aria-label="Pages">
+                  {q.page! > 1 && <Link className="btn btn--outline btn--sm" href={href(q, { page: q.page! - 1 })}>Previous</Link>}
+                  {pageNumbers(q.page!, pages).map((p, i) => p === null
+                    ? <span key={`gap${i}`} className="pager__gap" aria-hidden="true">…</span>
+                    : <Link key={p} className={`btn btn--sm pager__num ${p === q.page ? 'btn--dark' : 'btn--outline'}`} href={href(q, { page: p })} aria-current={p === q.page ? 'page' : undefined} aria-label={`Page ${p}`}>{p}</Link>)}
+                  {q.page! < pages && <Link className="btn btn--outline btn--sm" href={href(q, { page: q.page! + 1 })}>Next</Link>}
+                </nav>
+              )}
             </div>
           </>
         ) : (
