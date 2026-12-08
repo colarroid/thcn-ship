@@ -4,7 +4,7 @@ import type { ListQuery } from '@/lib/store/types';
 
 /* The applicants list's filters, read from the address bar (shared by the list and the export). */
 type SP = Record<string, string | string[] | undefined> | URLSearchParams;
-export const PAGE_SIZE = 15;
+export const PAGE_SIZE = 25;
 
 /* The page numbers to show in the pager: the first, the last, and two either side of the current one; null marks a gap. */
 export function pageNumbers(current: number, pages: number): (number | null)[] {
