@@ -44,39 +44,56 @@
   }
 
   /* Upload one file. Cloudinary: straight from the browser with a signature from our server.
-     Local mode (no Cloudinary keys, for testing): to our own server. onProgress(0..1). */
+     Local mode (no Cloudinary keys, for testing): to our own server. onProgress(0..1).
+     A dropped connection (weak mobile data, or the phone pausing the page) is retried twice
+     on its own, a few seconds apart, before the applicant sees an error. */
+  var UPLOAD_RETRY_WAITS = [2000, 5000];
   function uploadFile(session, fieldId, file, onProgress) {
     return postJSON('/api/uploads/sign', { uploadId: session, field: fieldId, name: file.name, size: file.size, type: file.type })
       .then(function (sig) {
-        return new Promise(function (resolve, reject) {
-          var fd = new FormData(), xhr = new XMLHttpRequest();
-          if (sig.mode === 'cloudinary') {
-            Object.keys(sig.params).forEach(function (k) { fd.append(k, sig.params[k]); });
-            fd.append('api_key', sig.apiKey);
-            fd.append('signature', sig.signature);
-            fd.append('file', file);
-            xhr.open('POST', sig.uploadUrl);
-          } else {
-            fd.append('uploadId', session); fd.append('field', fieldId); fd.append('token', sig.token);
-            fd.append('file', file);
-            xhr.open('POST', '/api/uploads/local');
-          }
-          xhr.upload.onprogress = function (e) { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
-          xhr.onload = function () {
-            var res = {}; try { res = JSON.parse(xhr.responseText); } catch (e) {}
-            if (xhr.status >= 200 && xhr.status < 300) {
-              if (onProgress) onProgress(1);
-              resolve(sig.mode === 'cloudinary'
-                ? { provider: 'cloudinary', publicId: res.public_id, resourceType: res.resource_type, deliveryType: res.type, format: res.format || '', bytes: res.bytes, name: file.name, mime: file.type }
-                : res.file);
-            } else {
-              reject(new Error((res.error && res.error.message) || res.message || 'Upload failed. Please try again.'));
-            }
-          };
-          xhr.onerror = function () { reject(new Error('The upload was interrupted. Please check your internet connection and try again.')); };
-          xhr.send(fd);
-        });
+        function attempt(n) {
+          return sendFile(sig, session, fieldId, file, onProgress).catch(function (err) {
+            if (!err.network || n >= UPLOAD_RETRY_WAITS.length) throw err;
+            if (onProgress) onProgress(0);
+            return new Promise(function (r) { setTimeout(r, UPLOAD_RETRY_WAITS[n]); }).then(function () { return attempt(n + 1); });
+          });
+        }
+        return attempt(0);
       });
+  }
+  function sendFile(sig, session, fieldId, file, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var fd = new FormData(), xhr = new XMLHttpRequest();
+      if (sig.mode === 'cloudinary') {
+        Object.keys(sig.params).forEach(function (k) { fd.append(k, sig.params[k]); });
+        fd.append('api_key', sig.apiKey);
+        fd.append('signature', sig.signature);
+        fd.append('file', file);
+        xhr.open('POST', sig.uploadUrl);
+      } else {
+        fd.append('uploadId', session); fd.append('field', fieldId); fd.append('token', sig.token);
+        fd.append('file', file);
+        xhr.open('POST', '/api/uploads/local');
+      }
+      xhr.upload.onprogress = function (e) { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+      xhr.onload = function () {
+        var res = {}; try { res = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status >= 200 && xhr.status < 300) {
+          if (onProgress) onProgress(1);
+          resolve(sig.mode === 'cloudinary'
+            ? { provider: 'cloudinary', publicId: res.public_id, resourceType: res.resource_type, deliveryType: res.type, format: res.format || '', bytes: res.bytes, name: file.name, mime: file.type }
+            : res.file);
+        } else {
+          reject(new Error((res.error && res.error.message) || res.message || 'Upload failed. Please try again.'));
+        }
+      };
+      xhr.onerror = function () {
+        var err = new Error('The upload was interrupted. Please check your internet connection (Wi-Fi helps if your data is weak), keep this page open while it uploads, and try again. Documents already sent won’t be sent again.');
+        err.network = true;
+        reject(err);
+      };
+      xhr.send(fd);
+    });
   }
 
   window.HN = {
