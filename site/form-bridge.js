@@ -48,18 +48,45 @@
      A dropped connection (weak mobile data, or the phone pausing the page) is retried twice
      on its own, a few seconds apart, before the applicant sees an error. */
   var UPLOAD_RETRY_WAITS = [2000, 5000];
-  function uploadFile(session, fieldId, file, onProgress) {
-    return postJSON('/api/uploads/sign', { uploadId: session, field: fieldId, name: file.name, size: file.size, type: file.type })
-      .then(function (sig) {
-        function attempt(n) {
-          return sendFile(sig, session, fieldId, file, onProgress).catch(function (err) {
-            if (!err.network || n >= UPLOAD_RETRY_WAITS.length) throw err;
-            if (onProgress) onProgress(0);
-            return new Promise(function (r) { setTimeout(r, UPLOAD_RETRY_WAITS[n]); }).then(function () { return attempt(n + 1); });
-          });
-        }
-        return attempt(0);
-      });
+
+  /* Photos over 1MB (phone cameras make 3–8MB) are scaled down to 2000px on the longest side and
+     sent as JPG, usually a tenth of the size: much likelier to get through on weak mobile data.
+     Text stays readable at that size. PDFs, small photos, and any browser that can't do it send
+     the original. */
+  var SHRINK_OVER = 1024 * 1024, MAX_SIDE = 2000, JPG_QUALITY = 0.85;
+  function shrinkPhoto(file) {
+    if (!/^image\/(jpeg|png)$/.test(file.type) || file.size <= SHRINK_OVER || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+      var scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+      var w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);   /* a transparent PNG gets a white background, not black */
+      ctx.drawImage(bmp, 0, 0, w, h);
+      if (bmp.close) bmp.close();
+      return new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', JPG_QUALITY); });
+    }).then(function (blob) {
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' });
+    }).catch(function () { return file; });
+  }
+
+  function uploadFile(session, fieldId, original, onProgress) {
+    var file;
+    return shrinkPhoto(original).then(function (f) {
+      file = f;
+      return postJSON('/api/uploads/sign', { uploadId: session, field: fieldId, name: file.name, size: file.size, type: file.type });
+    }).then(function (sig) {
+      function attempt(n) {
+        return sendFile(sig, session, fieldId, file, onProgress).catch(function (err) {
+          if (!err.network || n >= UPLOAD_RETRY_WAITS.length) throw err;
+          if (onProgress) onProgress(0);
+          return new Promise(function (r) { setTimeout(r, UPLOAD_RETRY_WAITS[n]); }).then(function () { return attempt(n + 1); });
+        });
+      }
+      return attempt(0);
+    });
   }
   function sendFile(sig, session, fieldId, file, onProgress) {
     return new Promise(function (resolve, reject) {
