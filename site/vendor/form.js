@@ -5,7 +5,9 @@
    Saving and sending:
      localStorage  hn2_draft   saved progress on this device (answers only, never files)
      HN.api (form-bridge.js)   duplicate check, document uploads and submit, to this site's server
-   Chosen files are kept in memory until submit, so they are lost on reload by design.
+   Each document starts uploading as soon as it is chosen, with its own progress bar; the step
+   can't be continued (and the application can't be submitted) until every upload has finished.
+   Chosen files are kept in memory only, so they are lost on reload by design.
 
    The form adapts to the student's ADMISSION ROUTE (Step 1) and to the
    OPPORTUNITIES they tick (Step 2). Steps and fields that don't apply are
@@ -36,6 +38,7 @@
     files: {},        /* id -> File (memory only) */
     fileNames: {},    /* id -> name, remembered in the draft so we can ask for a re-upload */
     fileErrors: {},
+    uploads: {},      /* id -> { file, status: uploading | done | error, progress 0..1, error } */
     touched: {},
     saved: false,
     returnToReview: false
@@ -155,7 +158,11 @@
 
     if (f.type === 'file') {
       if (st.fileErrors[f.id]) return st.fileErrors[f.id];
-      return st.files[f.id] || !isReq(f) ? '' : 'Please upload this document.';
+      if (!st.files[f.id]) return isReq(f) ? 'Please upload this document.' : '';
+      var up = currentUpload(f.id);
+      if (up && up.status === 'uploading') return 'Please wait for this document to finish uploading.';
+      if (up && up.status === 'error') return 'This document didn’t upload. Press “Try again”.';
+      return '';
     }
     if (f.type === 'checkbox') {
       return isReq(f) && !st.answers[f.id] ? 'Please tick this box to continue.' : '';
@@ -379,12 +386,13 @@
     var nextLabel = isLast ? 'Submit application' : (st.returnToReview ? 'Save and return to review' : 'Continue');
     html += '<div class="form-nav">' +
       (back ? '<button type="button" class="btn btn--outline-dark" data-nav="back">' + backLabel + '</button>' : '') +
-      '<button type="submit" class="btn btn--primary" data-nav="next">' + nextLabel + '</button></div></form>' + privacyHtml();
+      '<button type="submit" class="btn btn--primary" data-nav="next" data-label="' + esc(nextLabel) + '">' + nextLabel + '</button></div></form>' + privacyHtml();
 
     root.innerHTML = '<div class="form-card">' + html + '</div>';
 
     qa('[data-field] textarea').forEach(function (t) { updateCounter(t.name); });
     qa('[data-upload]').forEach(function (u) { renderUpload(u.getAttribute('data-upload')); });
+    updateNavForUploads();
     renderRanking();
     if (focus !== false) {
       var h = q('#step-heading'); if (h) h.focus({ preventScroll: true });
@@ -583,7 +591,8 @@
       html += '<div class="upload__file">' +
         (isImg ? '<img class="upload__thumb" src="' + box._url + '" alt="Preview of ' + esc(file.name) + '">' : '<span class="upload__thumb" aria-hidden="true">PDF</span>') +
         '<div class="upload__meta"><p class="upload__name">' + esc(file.name) + '</p><p class="upload__size">' + (file.size / 1048576 < 0.1 ? Math.max(1, Math.round(file.size / 1024)) + 'KB' : (file.size / 1048576).toFixed(1) + 'MB') + '</p>' +
-        '<button type="button" class="text-link" data-remove="' + id + '" aria-label="Remove ' + esc(f.label) + ': ' + esc(file.name) + '">Remove</button></div></div>';
+        '<button type="button" class="text-link" data-remove="' + id + '" aria-label="Remove ' + esc(f.label) + ': ' + esc(file.name) + '">Remove</button></div></div>' +
+        '<div class="upload__status" id="upst-' + id + '"></div>';
     } else {
       box.classList.remove('is-filled');
       if (st.fileNames[id]) html += '<p class="upload__again" role="status">You added “' + esc(st.fileNames[id]) + '” earlier. Files aren’t kept when you leave the page, so please add it again.</p>';
@@ -594,6 +603,89 @@
         '<input class="visually-hidden" tabindex="-1" aria-hidden="true" type="file" name="' + id + '" id="file-' + id + '-cam" accept="image/*" capture="' + (f.camera || 'environment') + '">';
     }
     box.innerHTML = html;
+    renderUploadStatus(id);
+  }
+
+  /* ---------- Uploading each document as soon as it is chosen ---------- */
+  var uploadSessionP = null;   /* one upload folder per page visit, asked for when the first document is chosen */
+  function uploadSession() {
+    if (!uploadSessionP) uploadSessionP = API.startUpload();
+    return uploadSessionP;
+  }
+  /* The upload for the document currently chosen in this field (an old one, replaced or removed, doesn't count). */
+  function currentUpload(id) {
+    var u = st.uploads[id];
+    return u && st.files[id] && u.file === st.files[id] ? u : null;
+  }
+  function startUpload(id) {
+    var file = st.files[id];
+    if (!API || !file) return;
+    var u = st.uploads[id] = { file: file, status: 'uploading', progress: 0, error: '' };
+    renderUploadStatus(id);
+    var fld = findField(id); if (fld) showError(fld, '');   /* a retry clears the last try's error */
+    updateNavForUploads();
+    uploadSession().then(function (session) {
+      return API.uploadFile(session, id, file, function (p) {
+        if (st.uploads[id] === u) { u.progress = p; paintUploadProgress(id); }
+      }).then(function (meta) {
+        st.uploaded = st.uploaded || {};
+        st.uploaded[id] = { file: file, meta: meta, uploadId: session };   /* submit sends this instead of uploading again */
+        if (st.uploads[id] !== u) return;
+        u.status = 'done'; u.progress = 1;
+        uploadChanged(id);
+      });
+    }).catch(function (err) {
+      uploadSessionP = null;   /* the next try asks for a fresh upload folder, in case this one expired */
+      if (st.uploads[id] !== u) return;
+      u.status = 'error';
+      u.error = (err && err.message) || 'The upload didn’t finish. Please try again.';
+      uploadChanged(id);
+    });
+  }
+  function uploadChanged(id) {
+    renderUploadStatus(id);
+    var f = findField(id);
+    if (f) showError(f, validateField(f));
+    updateNavForUploads();
+  }
+  function renderUploadStatus(id) {
+    var el = q('#upst-' + id), box = q('[data-upload="' + id + '"]');
+    if (!el || !box) return;
+    var u = currentUpload(id), f = findField(id);
+    box.classList.toggle('is-uploading', !!u && u.status === 'uploading');
+    box.classList.toggle('is-failed', !!u && u.status === 'error');
+    if (!u) { el.innerHTML = ''; return; }
+    if (u.status === 'uploading') {
+      var pc = Math.round(u.progress * 100);
+      el.innerHTML = '<div class="upload__bar" role="progressbar" aria-label="Uploading ' + esc(f.label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pc + '"><span style="width:' + pc + '%"></span></div>' +
+        '<p class="upload__state">Uploading… <span class="upload__pc">' + pc + '%</span> <span class="upload__keep">Please keep this page open.</span></p>';
+    } else if (u.status === 'done') {
+      el.innerHTML = '<p class="upload__state upload__state--done" role="status"><span aria-hidden="true">✓</span> Uploaded</p>';
+    } else {
+      el.innerHTML = '<p class="upload__state upload__state--error" role="alert">' + esc(u.error) + '</p>' +
+        '<button type="button" class="btn btn--outline-dark btn--small" data-retry="' + id + '">Try again</button>';
+    }
+  }
+  function paintUploadProgress(id) {
+    var u = currentUpload(id), el = q('#upst-' + id);
+    if (!u || !el) return;
+    var pc = Math.round(u.progress * 100), bar = q('.upload__bar', el), pcEl = q('.upload__pc', el);
+    if (bar) { bar.setAttribute('aria-valuenow', pc); q('span', bar).style.width = pc + '%'; }
+    if (pcEl) pcEl.textContent = pc + '%';
+  }
+  /* Continue / Submit stays locked while a document on this step is still uploading. */
+  function updateNavForUploads() {
+    var b = q('#step-form [data-nav="next"]');
+    if (!b || busy) return;
+    var uploading = STEPS[st.step].fields.some(function (f) {
+      var u = f.type === 'file' && isVisible(f) && currentUpload(f.id);
+      return u && u.status === 'uploading';
+    });
+    if (uploading) {
+      b.disabled = true; b.setAttribute('aria-busy', 'true'); b.textContent = 'Uploading documents…';
+    } else if (b.getAttribute('aria-busy') === 'true') {
+      b.disabled = false; b.removeAttribute('aria-busy'); b.textContent = b.getAttribute('data-label') || 'Continue';
+    }
   }
 
   function setFile(id, file) {
@@ -607,6 +699,7 @@
       st.fileNames[id] = file.name;
     }
     renderUpload(id);
+    if (!msg) startUpload(id);
     showError(f, validateField(f));
     scheduleSave();
   }
@@ -620,13 +713,16 @@
   function onClick(e) {
     var mv = e.target.closest('[data-rank-move]');
     if (mv) { moveRank(mv.getAttribute('data-rank-id'), mv.getAttribute('data-rank-move')); return; }
+    var retry = e.target.closest('[data-retry]');
+    if (retry) { startUpload(retry.getAttribute('data-retry')); return; }
     var pick = e.target.closest('[data-pick]');
     if (pick) { var inp = q('#file-' + pick.getAttribute('data-pick')); if (inp) inp.click(); return; }
     var rm = e.target.closest('[data-remove]');
     if (rm) {
       var id = rm.getAttribute('data-remove'), f = findField(id);
-      delete st.files[id]; delete st.fileNames[id]; delete st.fileErrors[id];
+      delete st.files[id]; delete st.fileNames[id]; delete st.fileErrors[id]; delete st.uploads[id];
       renderUpload(id);
+      updateNavForUploads();
       showError(f, '');
       var again = q('[data-pick="' + id + '"]'); if (again) again.focus();
       scheduleSave();

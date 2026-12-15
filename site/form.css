@@ -172,6 +172,17 @@
 .thnc-form .upload__meta { min-width: 0; }
 .thnc-form .upload__name { font-family: var(--f-ui); font-weight: 700; word-break: break-all; margin: 0; }
 .thnc-form .upload__size { color: #6A6A6A; font-size: 13px; margin: 0 0 2px; }
+.thnc-form .upload.is-uploading { border-color: #C4C4C4; background: #FCFCFC; }
+.thnc-form .upload.is-failed { border-color: var(--red); background: #FFF8F9; }
+.thnc-form .upload__status:empty { display: none; }
+.thnc-form .upload__status { margin-top: 14px; }
+.thnc-form .upload__bar { height: 8px; border-radius: 8px; background: #E2E2E2; overflow: hidden; }
+.thnc-form .upload__bar span { display: block; height: 100%; width: 0; border-radius: 8px; background: var(--red); transition: width .25s ease; }
+.thnc-form .upload__state { margin: 8px 0 0; font-family: var(--f-ui); font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.thnc-form .upload__keep { font-family: inherit; font-weight: 400; color: #6A6A6A; }
+.thnc-form .upload__state--done { margin: 0; color: #1F8A4C; }
+.thnc-form .upload__state--error { margin: 0 0 10px; font-weight: 400; color: var(--red); }
+.thnc-form .form-nav .btn:disabled { opacity: .6; cursor: progress; }
 .thnc-form .upload__again { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: #FFF7E0; font-size: 14px; }
 .thnc-form .only-touch { display: none; }
 @media (pointer: coarse) { .thnc-form .only-touch { display: inline-flex; } }
