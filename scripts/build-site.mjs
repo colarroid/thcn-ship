@@ -63,7 +63,7 @@ function page({ title, description, styles, body, scripts }) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Inter and Manrope are the site's own Google fonts. Anton and Fraunces only stand in for Schabo and
-     Reckless Neue when the main site's font files can't be loaded (see README: fonts). -->
+     Reckless Neue if their files in public/fonts can't be loaded. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 ${read('chrome.css')}

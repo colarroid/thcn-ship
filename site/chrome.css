@@ -3,12 +3,11 @@
    footer (610), so the page can be reviewed on its own. On WordPress the
    theme adds the real header and footer, so none of this is pasted there.
    ========================================================================== */
-/* Schabo is served from this site (public/fonts): the church site doesn't allow other sites to load its fonts. */
+/* Both fonts are served from this site (public/fonts), so it needs nothing from the church's main website. */
 @font-face { font-family: "Schabo"; font-display: swap;
   src: url("/fonts/Schabo.woff2") format("woff2"), url("/fonts/Schabo.woff") format("woff"); }
 @font-face { font-family: "Reckless Neue"; font-display: swap;
-  src: url("https://thehopenation.church/wp-content/uploads/2025/06/RecklessNeue-Regular.woff2") format("woff2"),
-       url("https://thehopenation.church/wp-content/uploads/2025/06/RecklessNeue-Regular.woff") format("woff"); }
+  src: url("/fonts/RecklessNeue-Regular.woff2") format("woff2"); }
 
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #fff; font-family: "Inter", sans-serif; }
@@ -93,7 +92,7 @@ body { margin: 0; background: #fff; font-family: "Inter", sans-serif; }
 .thnc-footer__inner { max-width: 1512px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
 .thnc-give {
   width: 90%; margin-top: -250px; padding: 100px; display: flex; flex-direction: column; gap: 10px; position: relative;
-  background: #0F0F0F url("https://thehopenation.church/wp-content/uploads/2025/05/bf5a02c06aad299fbbeef4a7ed3db689b0a6c90b.png") center / cover no-repeat;
+  background: #0F0F0F url("/assets/give-banner.webp") center / cover no-repeat;
 }
 .thnc-give__row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 100px; }
 .thnc-give__title { font-family: "Schabo", "Anton", sans-serif; font-weight: 400; font-size: 80px; line-height: 1; color: #D40027; }

@@ -36,13 +36,7 @@ The scholarship page, the application form and the admin dashboard, as one Next.
 3. Settings → Domains: add the subdomain, then add the CNAME record it shows at the DNS provider for `thehopenation.church`.
 4. Before applications open, make sure `APPLICATIONS_FORCE_STATE` is empty so the page follows the dates.
 
-**Fonts:** the page uses the main site's Schabo and Reckless Neue fonts from `https://thehopenation.church/...`. Browsers only load fonts from another domain if that site allows it, so the main website needs this header on its font files:
-
-```
-Access-Control-Allow-Origin: https://scholarship.thehopenation.church
-```
-
-Without it, the page falls back to Anton and Fraunces, which look close.
+**Fonts:** Schabo and Reckless Neue are served from `public/fonts`, so nothing is needed from the main website. Anton and Fraunces only stand in if those files can't be loaded.
 
 ## Work on it locally
 
